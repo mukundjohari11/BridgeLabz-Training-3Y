@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete AJAX, Fetch & Axios Lab (Q1 - Q6)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; color: #333; line-height: 1.6; }
+
+    /* Sticky Top Navigation */
+    nav.top-nav { position: sticky; top: 0; background: #2c3e50; padding: 0.75rem 1.5rem; z-index: 1000; display: flex; flex-wrap: wrap; gap: 0.5rem; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    nav.top-nav a { color: #ecf0f1; text-decoration: none; background: #34495e; padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.9rem; }
+    nav.top-nav a:hover { background: #1abc9c; color: #fff; }
+
+    main.container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    section.question-block { background: #fff; border: 1px solid #dcdde1; border-radius: 8px; padding: 1.5rem; margin-bottom: 2.5rem; box-shadow: 0 2px 6px rgba(0,0,0,0.05); scroll-margin-top: 65px; }
+    section.question-block > header h2 { margin-top: 0; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 0.4rem; }
+    button { padding: 0.45rem 0.85rem; cursor: pointer; border: 1px solid #bbb; border-radius: 4px; background: #f8f9fa; }
+    button:hover { background: #e2e6ea; }
+
+    /* Q1: Live Search */
+    #search-input { width: 100%; max-width: 450px; padding: 0.6rem; font-size: 1rem; box-sizing: border-box; }
+    #loading-indicator { display: none; color: #2980b9; font-weight: bold; margin: 0.75rem 0; }
+    .product-item { display: flex; align-items: center; gap: 1rem; border: 1px solid #ddd; padding: 0.75rem; margin-top: 0.5rem; border-radius: 6px; }
+    .product-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+    .empty-msg { color: #7f8c8d; font-style: italic; margin-top: 0.75rem; }
+
+    /* Q2: Employee Status Dashboard */
+    #error-banner { display: none; background: #fadbd8; color: #922b21; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { border: 1px solid #ddd; padding: 0.7rem; text-align: left; }
+    th { background-color: #f8f9fa; }
+    .badge { padding: 0.25rem 0.6rem; border-radius: 4px; font-weight: bold; text-transform: capitalize; }
+    .badge.active { background: #d4efdf; color: #1e8449; }
+    .badge.inactive { background: #f2f3f4; color: #566573; }
+
+    /* Q3: Task Manager */
+    .controls { margin-bottom: 1rem; }
+    select { padding: 0.45rem; font-size: 0.95rem; }
+    ul#task-list { list-style: none; padding: 0; }
+    li.task-item { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; border: 1px solid #ddd; margin-bottom: 0.5rem; border-radius: 5px; }
+    .completed-task { text-decoration: line-through; color: #888; }
+    .priority-tag { font-size: 0.8rem; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+    .High { background: #fadbd8; color: #922b21; }
+    .Medium { background: #fcf3cf; color: #9a7d0a; }
+    .Low { background: #d4efdf; color: #1e8449; }
+
+    /* Q4: Multi-API Dashboard */
+    #warning-box { display: none; background: #fcf3cf; border: 1px solid #f1c40f; color: #7d6608; padding: 0.85rem; border-radius: 6px; margin-bottom: 1.2rem; font-weight: bold; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .kpi-card { border: 1px solid #ddd; border-radius: 8px; padding: 1.25rem; text-align: center; background: #fafafa; }
+    .kpi-value { font-size: 2rem; font-weight: bold; color: #2c3e50; margin-top: 0.4rem; }
+    .skeleton {
+      display: inline-block; height: 2rem; width: 75px; border-radius: 4px;
+      background: linear-gradient(90deg, #ececec 25%, #f5f5f5 50%, #ececec 75%);
+      background-size: 200% 100%; animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Q5: College Timetable */
+    #timetable-container th { background-color: #2c3e50; color: #fff; }
+    .no-classes { font-size: 1.05rem; color: #7f8c8d; font-weight: bold; padding: 1rem; border: 1px dashed #ccc; text-align: center; margin-top: 0.5rem; }
+
+    /* Q6: User Registration */
+    #register-form { max-width: 420px; border: 1px solid #ccc; padding: 1.25rem; border-radius: 6px; }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; margin-bottom: 0.25rem; font-weight: bold; }
+    .form-group input { width: 100%; padding: 0.45rem; box-sizing: border-box; }
+    #status-message { margin-top: 0.9rem; font-weight: bold; }
+    .error { color: #c0392b; }
+    .success { color: #27ae60; }
+  </style>
+
+  <!-- Load jQuery and Axios -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav" aria-label="Question Navigation">
+    <a href="#q1">Q1: Live Search</a>
+    <a href="#q2">Q2: Employee Status</a>
+    <a href="#q3">Q3: Task Manager</a>
+    <a href="#q4">Q4: Multi-API KPIs</a>
+    <a href="#q5">Q5: Timetable</a>
+    <a href="#q6">Q6: Registration</a>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== Q1 ==================== -->
+    <section id="q1" class="question-block">
+      <header>
+        <h2>Q1. Real-Time Live Search (jQuery AJAX)</h2>
+      </header>
+      <input type="search" id="search-input" placeholder="Type product name to search (e.g., Keyboard, Monitor)...">
+      <div id="loading-indicator" role="status">Searching products...</div>
+      <div id="search-results" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================== Q2 ==================== -->
+    <section id="q2" class="question-block">
+      <header>
+        <h2>Q2. Employee Status Dashboard (XMLHttpRequest + PATCH)</h2>
+      </header>
+      <div id="error-banner" role="alert"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Employee Name</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="employee-tbody"></tbody>
+      </table>
+    </section>
+
+    <!-- ==================== Q3 ==================== -->
+    <section id="q3" class="question-block">
+      <header>
+        <h2>Q3. Task Manager With Filters (jQuery AJAX + Query Params)</h2>
+      </header>
+      <div class="controls">
+        <label for="filter-select"><strong>Filter / Sort Tasks:</strong></label>
+        <select id="filter-select">
+          <option value="all">All Tasks</option>
+          <option value="Low">Low Priority</option>
+          <option value="Medium">Medium Priority</option>
+          <option value="High">High Priority</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <ul id="task-list"></ul>
+    </section>
+
+    <!-- ==================== Q4 ==================== -->
+    <section id="q4" class="question-block">
+      <header>
+        <h2>Q4. Multi-API Dashboard (Fetch + Promise.all)</h2>
+      </header>
+      <div id="warning-box" role="alert">Some data could not be loaded.</div>
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <h3>Total Users</h3>
+          <div class="kpi-value" id="total-users"><span class="skeleton"></span></div>
+        </article>
+        <article class="kpi-card">
+          <h3>Total Orders</h3>
+          <div class="kpi-value" id="total-orders"><span class="skeleton"></span></div>
+        </article>
+        <article class="kpi-card">
+          <h3>Total Products</h3>
+          <div class="kpi-value" id="total-products"><span class="skeleton"></span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== Q5 ==================== -->
+    <section id="q5" class="question-block">
+      <header>
+        <h2>Q5. College Timetable Viewer (Fetch + Dynamic Rendering)</h2>
+      </header>
+      <div class="controls">
+        <label for="day-select"><strong>Select Weekday:</strong></label>
+        <select id="day-select">
+          <option value="Monday">Monday</option>
+          <option value="Tuesday">Tuesday</option>
+          <option value="Wednesday">Wednesday</option>
+          <option value="Thursday">Thursday</option>
+          <option value="Friday">Friday</option>
+          <option value="Saturday">Saturday</option>
+        </select>
+      </div>
+      <div id="timetable-container" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================== Q6 ==================== -->
+    <section id="q6" class="question-block">
+      <header>
+        <h2>Q6. User Registration With Duplicate Check (Axios + GET + POST)</h2>
+        <p><small>Try <code>abc@gmail.com</code> to test duplicate detection.</small></p>
+      </header>
+      <form id="register-form">
+        <div class="form-group">
+          <label for="user-name">Full Name</label>
+          <input type="text" id="user-name" required placeholder="Enter full name">
+        </div>
+        <div class="form-group">
+          <label for="user-email">Email Address</label>
+          <input type="email" id="user-email" required placeholder="abc@gmail.com">
+        </div>
+        <div class="form-group">
+          <label for="user-password">Password</label>
+          <input type="password" id="user-password" required placeholder="Enter password">
+        </div>
+        <button type="submit" id="submit-btn">Register</button>
+        <div id="status-message" role="status"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script>
+    const BASE_URL = "http://localhost:3000";
+
+    // ==================== jQuery Modules (Q1 & Q3) ====================
+    $(document).ready(function () {
+
+      // --- Q1: Real-Time Live Search ---
+      let currentSearchReq = null;
+
+      function fetchProducts(query) {
+        if (currentSearchReq) currentSearchReq.abort();
+        $("#loading-indicator").show();
+
+        currentSearchReq = $.ajax({
+          url: `${BASE_URL}/products`,
+          method: "GET",
+          data: { q: query },
+          dataType: "json",
+          success: function (products) {
+            $("#loading-indicator").hide();
+            const $results = $("#search-results").empty();
+
+            if (!products || products.length === 0) {
+              $results.html('<p class="empty-msg">No products found</p>');
+              return;
+            }
+
+            products.forEach(function (item) {
+              $results.append(`
+                <article class="product-item">
+                  <img src="${item.image}" alt="${item.name}">
+                  <div>
+                    <h4 style="margin: 0 0 0.25rem 0;">${item.name}</h4>
+                    <p style="margin: 0; font-weight: bold; color: #27ae60;">$${Number(item.price).toFixed(2)}</p>
+                  </div>
+                </article>
+              `);
+            });
+          },
+          error: function (xhr, status) {
+            if (status !== "abort") {
+              $("#loading-indicator").hide();
+              $("#search-results").html('<p class="empty-msg" style="color:red;">Error fetching products. Ensure JSON Server is running.</p>');
+            }
+          }
+        });
+      }
+
+      fetchProducts("");
+      $("#search-input").on("input keyup", function () {
+        fetchProducts($(this).val().trim());
+      });
+
+      // --- Q3: Task Manager With Filters ---
+      function getTaskQueryParams(filterValue) {
+        if (filterValue === "Low" || filterValue === "Medium" || filterValue === "High") {
+          return { priority: filterValue };
+        }
+        if (filterValue === "completed") {
+          return { completed: true };
+        }
+        return {};
+      }
+
+      function loadTasks(filterValue = "all") {
+        $.ajax({
+          url: `${BASE_URL}/tasks`,
+          method: "GET",
+          data: getTaskQueryParams(filterValue),
+          dataType: "json",
+          success: function (tasks) {
+            const $list = $("#task-list").empty();
+            if (!tasks || tasks.length === 0) {
+              $list.html("<li>No tasks found for this filter.</li>");
+              return;
+            }
+
+            tasks.forEach(function (task) {
+              const checkedAttr = task.completed ? "checked" : "";
+              const textClass = task.completed ? "completed-task" : "";
+              $list.append(`
+                <li class="task-item">
+                  <label style="cursor: pointer;">
+                    <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${checkedAttr}>
+                    <span class="${textClass}">${task.title}</span>
+                  </label>
+                  <span class="priority-tag ${task.priority}">${task.priority}</span>
+                </li>
+              `);
+            });
+          },
+          error: function () {
+            $("#task-list").html('<li style="color:red;">Failed to load tasks.</li>');
+          }
+        });
+      }
+
+      $("#filter-select").on("change", function () {
+        loadTasks($(this).val());
+      });
+
+      $("#task-list").on("change", ".task-checkbox", function () {
+        const $checkbox = $(this);
+        const taskId = $checkbox.data("id");
+        const isCompleted = $checkbox.is(":checked");
+
+        $.ajax({
+          url: `${BASE_URL}/tasks/${taskId}`,
+          method: "PATCH",
+          contentType: "application/json",
+          data: JSON.stringify({ completed: isCompleted }),
+          success: function () {
+            loadTasks($("#filter-select").val());
+          },
+          error: function () {
+            alert("Failed to update task status.");
+            $checkbox.prop("checked", !isCompleted);
+          }
+        });
+      });
+
+      loadTasks();
+    });
+
+    // ==================== Vanilla JS & Axios Modules (Q2, Q4, Q5, Q6) ====================
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // --- Q2: Employee Status Dashboard (XMLHttpRequest + PATCH) ---
+      const empTbody = document.getElementById("employee-tbody");
+      const errorBanner = document.getElementById("error-banner");
+
+      function showEmpError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.style.display = "block";
+        setTimeout(() => { errorBanner.style.display = "none"; }, 4000);
+      }
+
+      function updateEmpRowUI(id, status) {
+        const badge = document.getElementById(`status-badge-${id}`);
+        const btn = document.querySelector(`button[data-emp-id="${id}"]`);
+        badge.textContent = status;
+        badge.className = `badge ${status}`;
+        btn.dataset.status = status;
+        btn.textContent = `Set ${status === "active" ? "Inactive" : "Active"}`;
+      }
+
+      function loadEmployees() {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", `${BASE_URL}/employees`, true);
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const employees = JSON.parse(xhr.responseText);
+            empTbody.innerHTML = employees.map(emp => `
+              <tr>
+                <td>${emp.id}</td>
+                <td>${emp.name}</td>
+                <td><span class="badge ${emp.status}" id="status-badge-${emp.id}">${emp.status}</span></td>
+                <td><button class="toggle-emp-btn" data-emp-id="${emp.id}" data-status="${emp.status}">
+                  Set ${emp.status === "active" ? "Inactive" : "Active"}
+                </button></td>
+              </tr>
+            `).join("");
+          } else {
+            showEmpError("Failed to load employees.");
+          }
+        };
+        xhr.onerror = () => showEmpError("Network error while fetching employees.");
+        xhr.send();
+      }
+
+      empTbody.addEventListener("click", function (e) {
+        if (!e.target.classList.contains("toggle-emp-btn")) return;
+
+        const btn = e.target;
+        const id = btn.dataset.empId;
+        const previousStatus = btn.dataset.status;
+        const newStatus = previousStatus === "active" ? "inactive" : "active";
+
+        // Optimistically update UI immediately
+        updateEmpRowUI(id, newStatus);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("PATCH", `${BASE_URL}/employees/${id}`, true);
+        xhr.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+
+        xhr.onload = function () {
+          if (xhr.status < 200 || xhr.status >= 300) {
+            updateEmpRowUI(id, previousStatus);
+            showEmpError(`Error updating Employee #${id}. Reverted to "${previousStatus}".`);
+          }
+        };
+        xhr.onerror = function () {
+          updateEmpRowUI(id, previousStatus);
+          showEmpError(`Network error updating Employee #${id}. Reverted to "${previousStatus}".`);
+        };
+        xhr.send(JSON.stringify({ status: newStatus }));
+      });
+
+      loadEmployees();
+
+      // --- Q4: Multi-API Dashboard (Fetch + Promise.all) ---
+      const warningBox = document.getElementById("warning-box");
+
+      function safeFetch(endpoint) {
+        return fetch(`${BASE_URL}${endpoint}`)
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .catch(() => {
+            warningBox.style.display = "block";
+            return null;
+          });
+      }
+
+      Promise.all([
+        safeFetch("/users"),
+        safeFetch("/orders"),
+        safeFetch("/products")
+      ]).then(([users, orders, products]) => {
+        document.getElementById("total-users").textContent = users ? users.length : "N/A";
+        document.getElementById("total-orders").textContent = orders ? orders.length : "N/A";
+        document.getElementById("total-products").textContent = products ? products.length : "N/A";
+      });
+
+      // --- Q5: College Timetable Viewer (Fetch + Dynamic Rendering) ---
+      const daySelect = document.getElementById("day-select");
+      const timetableContainer = document.getElementById("timetable-container");
+
+      async function fetchTimetable(day) {
+        timetableContainer.innerHTML = "<p>Loading schedule...</p>";
+        try {
+          const res = await fetch(`${BASE_URL}/timetable?day=${encodeURIComponent(day)}`);
+          if (!res.ok) throw new Error("Server error");
+          const classes = await res.json();
+
+          if (!classes || classes.length === 0) {
+            timetableContainer.innerHTML = '<div class="no-classes">No classes today.</div>';
+            return;
+          }
+
+          const rows = classes.map(c => `
+            <tr>
+              <td>${c.subject}</td>
+              <td>${c.faculty}</td>
+              <td>${c.time}</td>
+            </tr>
+          `).join("");
+
+          timetableContainer.innerHTML = `
+            <table>
+              <thead>
+                <tr><th>Subject Name</th><th>Faculty</th><th>Time</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        } catch (err) {
+          timetableContainer.innerHTML = '<p style="color:red;">Unable to load timetable.</p>';
+        }
+      }
+
+      daySelect.addEventListener("change", function () { fetchTimetable(this.value); });
+      fetchTimetable(daySelect.value);
+
+      // --- Q6: User Registration With Duplicate Check (Axios + GET + POST) ---
+      const regForm = document.getElementById("register-form");
+      const statusMsg = document.getElementById("status-message");
+
+      regForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        statusMsg.textContent = "Checking email availability...";
+        statusMsg.className = "";
+
+        const name = document.getElementById("user-name").value.trim();
+        const email = document.getElementById("user-email").value.trim().toLowerCase();
+        const password = document.getElementById("user-password").value;
+
+        try {
+          const checkRes = await axios.get(`${BASE_URL}/users`, { params: { email } });
+          if (checkRes.data && checkRes.data.length > 0) {
+            statusMsg.textContent = "Email already registered.";
+            statusMsg.className = "error";
+            return;
+          }
+
+          await axios.post(`${BASE_URL}/users`, { name, email, password });
+          statusMsg.textContent = "Registration successful! User created.";
+          statusMsg.className = "success";
+          regForm.reset();
+        } catch (err) {
+          statusMsg.textContent = "Server error during registration. Ensure JSON Server is running.";
+          statusMsg.className = "error";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
